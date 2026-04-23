@@ -1,0 +1,56 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/countdown/countdown",
+    "pages/trading/trading",
+    "pages/chart/chart",
+    "pages/profile/profile"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#0a0a1a",
+    "navigationBarTitleText": "三角洲工坊",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0a0a1a"
+  },
+  "tabBar": {
+    "color": "#888888",
+    "selectedColor": "#00ff88",
+    "backgroundColor": "#0a0a1a",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "assets/icons/home.png",
+        "selectedIconPath": "assets/icons/home-active.png"
+      },
+      {
+        "pagePath": "pages/countdown/countdown",
+        "text": "特勤处",
+        "iconPath": "assets/icons/countdown.png",
+        "selectedIconPath": "assets/icons/countdown-active.png"
+      },
+      {
+        "pagePath": "pages/trading/trading",
+        "text": "交易行",
+        "iconPath": "assets/icons/trading.png",
+        "selectedIconPath": "assets/icons/trading-active.png"
+      },
+      {
+        "pagePath": "pages/chart/chart",
+        "text": "趋势图",
+        "iconPath": "assets/icons/chart.png",
+        "selectedIconPath": "assets/icons/chart-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "assets/icons/profile.png",
+        "selectedIconPath": "assets/icons/profile-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,206 @@
+<!-- 特勤处制造页面 -->
+<!-- 数据模式切换 -->
+<view class="mode-switch">
+  <view class="mode-btn {{!showRealData ? 'active' : ''}}" bindtap="switchDataMode" data-mode="recipe">推荐配方</view>
+  <view class="mode-btn {{showRealData ? 'active' : ''}}" bindtap="switchDataMode" data-mode="real">真实数据</view>
+</view>
+<view class="container">
+
+  <!-- 顶部标题区 -->
+  <view class="page-header">
+    <view class="header-title">
+      <text class="header-icon">⚙️</text>
+      <text>特勤处制造</text>
+    </view>
+    <view class="header-badge" wx:if="{{taskCount > 0}}">
+      <text>{{taskCount}}个进行中</text>
+    </view>
+  </view>
+
+  <!-- 制造配方选择区 -->
+  <view class="card recipe-section">
+    <view class="card-title">制造配方库</view>
+    <!-- 分类标签 -->
+    <scroll-view scroll-x="true" class="category-scroll">
+      <view class="category-tabs">
+        <view
+          class="category-tab {{selectedCategory === index ? 'active' : ''}}"
+          wx:for="{{categoryList}}"
+          wx:key="index"
+          bindtap="switchCategory"
+          data-index="{{index}}"
+        >{{item}}</view>
+      </view>
+    </scroll-view>
+    <!-- 配方列表 -->
+    <view class="recipe-grid">
+      <view
+        class="recipe-item"
+        wx:for="{{currentItems}}"
+        wx:key="name"
+        bindtap="quickAddFromRecipe"
+        data-name="{{item.name}}"
+        data-minutes="{{item.minutes}}"
+      >
+        <view class="recipe-name">{{item.name}}</view>
+        <view class="recipe-time" style="color: {{item.color}}">
+          {{item.minutes >= 60 ? (item.minutes >= 1440 ? (item.minutes / 1440 | 0) + '天' + ((item.minutes % 1440 / 60) | 0) + 'h' : (item.minutes / 60 | 0) + 'h' + (item.minutes % 60 > 0 ? (item.minutes % 60) + 'm' : '')) : item.minutes + '分钟'}}
+        </view>
+        <view class="recipe-btn" style="border-color: {{item.color}}; color: {{item.color}}">+ 开始</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 真实游戏数据面板（条件显示） -->
+  <view class="card game-data-section" wx:if="{{showRealData}}">
+    <view class="card-header-row">
+      <view class="card-title">特勤处真实收益排行</view>
+      <view class="data-update-time" wx:if="{{gameDataUpdatedAt}}">
+        更新: {{gameDataUpdatedAt}}
+      </view>
+    </view>
+
+    <!-- 排序选项 -->
+    <view class="sort-tabs">
+      <view class="sort-tab {{sortBy === 'hourlyProfit' ? 'active' : ''}}" bindtap="changeSort" data-sort="hourlyProfit">小时收益</view>
+      <view class="sort-tab {{sortBy === 'totalProfit' ? 'active' : ''}}" bindtap="changeSort" data-sort="totalProfit">总收益</view>
+      <view class="sort-tab {{sortBy === 'hours' ? 'active' : ''}}" bindtap="changeSort" data-sort="hours">制造时间</view>
+    </view>
+
+    <!-- 真实数据列表 -->
+    <view class="game-data-list">
+      <view
+        class="game-item"
+        wx:for="{{gameData}}"
+        wx:key="index"
+        bindtap="quickAddFromGame"
+        data-name="{{item.name}}"
+        data-hours="{{item.hours}}"
+      >
+        <view class="game-rank">{{index + 1}}</view>
+        <view class="game-info">
+          <view class="game-name">{{item.name}}</view>
+          <view class="game-time">{{item.hours}}小时</view>
+        </view>
+        <view class="game-profit">
+          <view class="game-hourly">+{{item.hourlyProfit}} /时</view>
+          <view class="game-total">总计 {{item.totalProfit}}</view>
+        </view>
+        <view class="game-add-btn">+</view>
+      </view>
+    </view>
+
+    <view class="data-hint" wx:if="{{gameData.length === 0}}">
+      <text>正在加载数据...</text>
+    </view>
+  </view>
+
+  <!-- 自定义任务卡片 -->
+  <view class="card">
+    <view class="card-title">自定义制造</view>
+    <view class="custom-form">
+      <input
+        class="form-input"
+        placeholder="物品名称（可选）"
+        bindinput="inputItemName"
+        value="{{itemName}}"
+      />
+      <view class="custom-time-row">
+        <input
+          class="form-input time-input"
+          type="number"
+          placeholder="分钟数"
+          bindinput="inputMinutes"
+          value="{{customMinutes}}"
+        />
+        <button class="btn-primary start-btn" bindtap="customStart">开始制造</button>
+      </view>
+      <!-- 快捷时间 -->
+      <view class="quick-btns">
+        <view class="quick-btn" bindtap="quickStart" data-minutes="10">10m</view>
+        <view class="quick-btn" bindtap="quickStart" data-minutes="30">30m</view>
+        <view class="quick-btn" bindtap="quickStart" data-minutes="60">1h</view>
+        <view class="quick-btn" bindtap="quickStart" data-minutes="120">2h</view>
+        <view class="quick-btn" bindtap="quickStart" data-minutes="180">3h</view>
+        <view class="quick-btn" bindtap="quickStart" data-minutes="360">6h</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 活跃任务 -->
+  <view class="card task-section">
+    <view class="card-header-row">
+      <view class="card-title no-margin">当前制造任务</view>
+      <view class="task-counter">{{activeTasks.length}}/5</view>
+    </view>
+    <view wx:if="{{activeTasks.length === 0}}" class="empty-state">
+      <text class="empty-icon">🏭</text>
+      <text class="empty-text">暂无进行中的制造任务</text>
+      <text class="empty-hint">点击配方库快速开始制造</text>
+    </view>
+    <view class="task-list">
+      <view class="task-card {{item.urgency}}" wx:for="{{activeTasks}}" wx:key="id">
+        <view class="task-header">
+          <view class="task-name-row">
+            <text class="task-name">{{item.name}}</text>
+            <view class="task-status-badge {{item.urgency}}">
+              {{item.urgency === 'critical' ? '即将完成🔔' : item.urgency === 'warning' ? '接近完成' : '制造中'}}
+            </view>
+          </view>
+        </view>
+        
+        <!-- 倒计时显示 -->
+        <view class="countdown-display {{item.urgency}}">
+          <text class="countdown-time">{{item.formattedTime}}</text>
+          <text class="countdown-sub">剩余时间 / 总计{{item.durationText}}</text>
+        </view>
+
+        <!-- 进度条 -->
+        <view class="progress-wrap">
+          <view class="progress-bar">
+            <view class="progress-fill {{item.urgency}}" style="width: {{item.progress}}%"></view>
+          </view>
+          <text class="progress-text">{{item.progress}}%</text>
+        </view>
+        
+        <!-- 时间信息 -->
+        <view class="task-time-info">
+          <text>🕐 开始: {{item.startFormatted}}</text>
+          <text>🏁 完成: {{item.endFormatted}}</text>
+        </view>
+
+        <!-- 操作按钮 -->
+        <view class="task-actions">
+          <button class="btn-sm btn-danger" bindtap="cancelTask" data-id="{{item.id}}">取消</button>
+          <button class="btn-sm btn-success" bindtap="completeTask" data-id="{{item.id}}" wx:if="{{item.progressInt > 85}}">✅ 完成</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 历史记录 -->
+  <view class="card" wx:if="{{completedTasks.length > 0}}">
+    <view class="card-header-row">
+      <view class="card-title no-margin">历史记录</view>
+      <view class="clear-btn" bindtap="clearCompleted">清空</view>
+    </view>
+    <view class="history-list">
+      <view class="history-item" wx:for="{{completedTasks}}" wx:key="id">
+        <view class="history-left">
+          <view class="history-name">{{item.name}}</view>
+          <view class="history-time">{{item.endFormatted}}</view>
+        </view>
+        <view class="history-right">
+          <view class="history-duration">{{item.durationText}}</view>
+          <view class="history-del" bindtap="deleteCompleted" data-id="{{item.id}}">×</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>
+
+<!-- 底部提示 -->
+<view class="bottom-tip">
+  <text>💡 制造完成前5分钟将发送微信通知提醒</text>
+</view>

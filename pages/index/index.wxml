@@ -1,0 +1,130 @@
+<!-- 首页 -->
+<view class="container">
+
+  <!-- 顶部 Banner -->
+  <view class="hero-banner">
+    <view class="hero-content">
+      <view class="hero-logo">🎖</view>
+      <view class="hero-text">
+        <view class="hero-title">三角洲工坊</view>
+        <view class="hero-sub">特勤处制造 · 子弹价格追踪</view>
+      </view>
+    </view>
+    <view class="hero-stats">
+      <view class="hero-stat-item">
+        <text class="hero-stat-num">{{todayStats.tasksRunning}}</text>
+        <text class="hero-stat-label">制造中</text>
+      </view>
+      <view class="hero-stat-divider"></view>
+      <view class="hero-stat-item">
+        <text class="hero-stat-num">{{todayStats.recordsToday}}</text>
+        <text class="hero-stat-label">今日记录</text>
+      </view>
+      <view class="hero-stat-divider"></view>
+      <view class="hero-stat-item">
+        <text class="hero-stat-num">{{triggeredAlerts.length}}</text>
+        <text class="hero-stat-label">价格预警</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 价格预警提示 -->
+  <view class="alert-strip" wx:if="{{triggeredAlerts.length > 0}}" bindtap="goToTrading">
+    <text class="alert-strip-icon">⚠️</text>
+    <text class="alert-strip-text">
+      {{triggeredAlerts.length}}个价格预警触发：{{triggeredAlerts[0].name}} {{triggeredAlerts[0].type === 'high' ? '高于' : '低于'}} ¥{{triggeredAlerts[0].threshold}}
+    </text>
+    <text class="alert-strip-arrow">›</text>
+  </view>
+
+  <!-- 快捷入口 -->
+  <view class="quick-entry">
+    <view class="entry-item" bindtap="goToCountdown">
+      <view class="entry-icon countdown-icon">
+        <text>⚙️</text>
+      </view>
+      <view class="entry-text">特勤处</view>
+      <view class="entry-desc">制造提醒</view>
+      <view class="entry-badge" wx:if="{{todayStats.tasksRunning > 0}}">
+        {{todayStats.tasksRunning}}
+      </view>
+    </view>
+    <view class="entry-item" bindtap="goToTrading">
+      <view class="entry-icon trading-icon">
+        <text>💰</text>
+      </view>
+      <view class="entry-text">交易行</view>
+      <view class="entry-desc">子弹价格</view>
+      <view class="entry-badge alert" wx:if="{{triggeredAlerts.length > 0}}">
+        !
+      </view>
+    </view>
+    <view class="entry-item" bindtap="goToChart">
+      <view class="entry-icon chart-icon">
+        <text>📈</text>
+      </view>
+      <view class="entry-text">趋势图</view>
+      <view class="entry-desc">价格分析</view>
+    </view>
+  </view>
+
+  <!-- 活跃制造任务 -->
+  <view class="card" wx:if="{{activeTasks.length > 0}}">
+    <view class="card-header-row">
+      <view class="card-title no-margin">⚙️ 制造进行中</view>
+      <view class="view-all" bindtap="goToCountdown">全部 ›</view>
+    </view>
+    <view class="task-list">
+      <view
+        class="task-item {{item.urgency}}"
+        wx:for="{{activeTasks}}"
+        wx:key="id"
+        bindtap="viewTask"
+        data-id="{{item.id}}"
+      >
+        <view class="task-left">
+          <view class="task-dot {{item.urgency}}"></view>
+          <view class="task-info">
+            <view class="task-name">{{item.name}}</view>
+            <view class="task-remain {{item.urgency}}">剩余 {{item.remaining}}</view>
+          </view>
+        </view>
+        <view class="task-right">
+          <view class="mini-progress">
+            <view class="mini-fill {{item.urgency}}" style="width: {{item.progress}}%"></view>
+          </view>
+          <text class="task-pct">{{item.progress}}%</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 价格概览 -->
+  <view class="card">
+    <view class="card-header-row">
+      <view class="card-title no-margin">🎯 子弹自选包</view>
+      <view class="fetch-time-info">
+        <text class="last-time">{{lastFetchTime !== '暂无' ? '更新: ' + lastFetchTime : '暂无数据'}}</text>
+        <view class="view-all" bindtap="goToTrading">全部 ›</view>
+      </view>
+    </view>
+    <view class="price-grid">
+      <view
+        class="price-card"
+        wx:for="{{priceOverview}}"
+        wx:key="name"
+        bindtap="goToTrading"
+      >
+        <view class="pc-label" wx:if="{{item.label}}">{{item.label}}</view>
+        <view class="pc-name">{{item.name}}</view>
+        <view class="pc-price trend-up">
+          {{item.price !== '--' ? '¥' + item.price + '/格' : '--'}}
+        </view>
+        <view class="pc-change" wx:if="{{item.price !== '--'}}">
+          <text class="change-stable">{{item.changeRate}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>

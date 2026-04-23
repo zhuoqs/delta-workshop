@@ -1,0 +1,165 @@
+{
+  "updatedAt": "2026-04-23 02:07",
+  "levels": {
+    "3级": [
+      {
+        "name": ".45 ACP FMJ",
+        "code": "ammo.45",
+        "slots": 180,
+        "totalProfit": 99180
+      },
+      {
+        "name": "5.7x28mm L191",
+        "code": "ammo5.7x28",
+        "slots": 200,
+        "totalProfit": 99000
+      },
+      {
+        "name": "5.45x39mm PS",
+        "code": "ammo5.45x39",
+        "slots": 200,
+        "totalProfit": 94800
+      },
+      {
+        "name": "5.8x42mm DVP88",
+        "code": "ammo5.8x42",
+        "slots": 180,
+        "totalProfit": 86040
+      },
+      {
+        "name": "7.62x54R T46M",
+        "code": "ammo7.62x54",
+        "slots": 150,
+        "totalProfit": 84300
+      }
+    ],
+    "4级": [
+      {
+        "name": "6.8x51mm FMJ",
+        "code": "ammo6.8x51",
+        "slots": 150,
+        "totalProfit": 337350
+      },
+      {
+        "name": "5.7x28mm SS193",
+        "code": "ammo5.7x28",
+        "slots": 150,
+        "totalProfit": 319950
+      },
+      {
+        "name": "7.62x54R LPS",
+        "code": "ammo7.62x54",
+        "slots": 150,
+        "totalProfit": 319500
+      },
+      {
+        "name": "9x39mm SP6",
+        "code": "ammo9x39",
+        "slots": 150,
+        "totalProfit": 312150
+      },
+      {
+        "name": "7.62x39mm BP",
+        "code": "ammo7.62x39",
+        "slots": 150,
+        "totalProfit": 299400
+      }
+    ],
+    "5级": [
+      {
+        "name": "5.7x28mm SS190",
+        "code": "ammo5.7x28",
+        "slots": 240,
+        "totalProfit": 1268880
+      },
+      {
+        "name": "5.8x42mm DVC12",
+        "code": "ammo5.8x42",
+        "slots": 240,
+        "totalProfit": 1150800
+      },
+      {
+        "name": "5.45x39mm BS",
+        "code": "ammo5.45x39",
+        "slots": 240,
+        "totalProfit": 1139760
+      },
+      {
+        "name": "6.8x51mm Hybrid",
+        "code": "ammo6.8x51",
+        "slots": 200,
+        "totalProfit": 1109800
+      },
+      {
+        "name": "9x39mm BP",
+        "code": "ammo9x39",
+        "slots": 200,
+        "totalProfit": 1104800
+      }
+    ],
+    "通行证基础": [
+      {
+        "name": ".45 ACP FMJ",
+        "code": "ammo.45",
+        "slots": 100,
+        "totalProfit": 55100
+      },
+      {
+        "name": "5.7x28mm L191",
+        "code": "ammo5.7x28",
+        "slots": 110,
+        "totalProfit": 54450
+      },
+      {
+        "name": "5.8x42mm DVP88",
+        "code": "ammo5.8x42",
+        "slots": 110,
+        "totalProfit": 52580
+      },
+      {
+        "name": "5.45x39mm PS",
+        "code": "ammo5.45x39",
+        "slots": 100,
+        "totalProfit": 47400
+      },
+      {
+        "name": "12.7x55mm PS12A",
+        "code": "ammo12.7x55",
+        "slots": 65,
+        "totalProfit": 47385
+      }
+    ],
+    "通行证高级": [
+      {
+        "name": "5.7x28mm SS193",
+        "code": "ammo5.7x28",
+        "slots": 50,
+        "totalProfit": 106650
+      },
+      {
+        "name": "5.8x42mm DBP10",
+        "code": "ammo5.8x42",
+        "slots": 50,
+        "totalProfit": 90650
+      },
+      {
+        "name": "6.8x51mm FMJ",
+        "code": "ammo6.8x51",
+        "slots": 40,
+        "totalProfit": 89960
+      },
+      {
+        "name": ".45 ACP AP",
+        "code": "ammo.45",
+        "slots": 45,
+        "totalProfit": 86625
+      },
+      {
+        "name": "9x39mm SP6",
+        "code": "ammo9x39",
+        "slots": 40,
+        "totalProfit": 83240
+      }
+    ]
+  }
+}

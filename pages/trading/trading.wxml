@@ -1,0 +1,216 @@
+<!-- 子弹交易行页面 -->
+<view class="container">
+
+  <!-- 价格提醒横幅 -->
+  <view
+    class="alert-banner {{item.type}}"
+    wx:for="{{triggeredAlerts}}"
+    wx:key="index"
+  >
+    <text class="alert-icon">{{item.type === 'high' ? '🔴' : '🟢'}}</text>
+    <text class="alert-msg">{{item.message}}</text>
+    <text class="alert-close" bindtap="dismissAlert" data-index="{{index}}">×</text>
+  </view>
+
+  <!-- 价格概览表格 -->
+  <view class="card">
+    <view class="card-header-row">
+      <view class="card-title no-margin">价格总览</view>
+      <view class="search-mini">
+        <input
+          placeholder="🔍 搜索"
+          bindinput="searchBullet"
+          value="{{searchKey}}"
+          class="search-input-mini"
+        />
+      </view>
+    </view>
+    <view class="price-table">
+      <view class="table-header">
+        <view class="col-icon"></view>
+        <view class="col-name">子弹</view>
+        <view class="col-price">当前价</view>
+        <view class="col-high">最高</view>
+        <view class="col-low">最低</view>
+        <view class="col-alert">提醒</view>
+      </view>
+      <view
+        class="table-row"
+        wx:for="{{bulletStats}}"
+        wx:key="name"
+        bindtap="viewDetail"
+        data-name="{{item.name}}"
+      >
+        <view class="col-icon">{{item.icon}}</view>
+        <view class="col-name">
+          <text class="bullet-name">{{item.name}}</text>
+          <text class="bullet-alert-tag" wx:if="{{item.hasAlert}}">🔔</text>
+        </view>
+        <view class="col-price trend-{{item.trend}}">
+          <text>{{item.current !== '--' ? '¥' : ''}}{{item.current}}</text>
+          <text class="trend-mark">{{item.trend === 'up' ? '↑' : item.trend === 'down' ? '↓' : ''}}</text>
+        </view>
+        <view class="col-high price-up">{{item.highest !== '--' ? '¥' + item.highest : '--'}}</view>
+        <view class="col-low price-down">{{item.lowest !== '--' ? '¥' + item.lowest : '--'}}</view>
+        <view class="col-alert" catchtap="openAlertDialog" data-name="{{item.name}}">
+          <view class="alert-btn {{item.hasAlert ? 'active' : ''}}">
+            {{item.hasAlert ? '🔔' : '＋'}}
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="table-tip">点击行查看趋势图 · 点击提醒设置价格警报</view>
+  </view>
+
+  <!-- 交易行真实行情 -->
+  <view class="card exchange-card">
+    <view class="card-header-row" bindtap="toggleExchangePanel">
+      <view class="card-title no-margin">交易行实时行情</view>
+      <view class="exchange-meta" wx:if="{{exchangeUpdatedAt}}">
+        <text class="data-badge">真实数据</text>
+        <text class="collapse-arrow">{{showExchangePanel ? '▲' : '▼'}}</text>
+      </view>
+    </view>
+
+    <view class="exchange-filters" wx:if="{{showExchangePanel}}">
+      <view class="filter-tabs">
+        <view class="filter-tab {{exchangeFilter === 'all' ? 'active' : ''}}" bindtap="setExchangeFilter" data-filter="all">全部</view>
+        <view class="filter-tab {{exchangeFilter === 'up' ? 'active' : ''}}" bindtap="setExchangeFilter" data-filter="up">今日涨幅</view>
+        <view class="filter-tab {{exchangeFilter === 'down' ? 'active' : ''}}" bindtap="setExchangeFilter" data-filter="down">今日跌幅</view>
+      </view>
+      <view class="sort-tabs">
+        <view class="sort-tab {{exchangeSort === 'today' ? 'active' : ''}}" bindtap="setExchangeSort" data-sort="today">今日</view>
+        <view class="sort-tab {{exchangeSort === '7day' ? 'active' : ''}}" bindtap="setExchangeSort" data-sort="7day">7日</view>
+        <view class="sort-tab {{exchangeSort === '30day' ? 'active' : ''}}" bindtap="setExchangeSort" data-sort="30day">30日</view>
+        <view class="sort-tab {{exchangeSort === 'price' ? 'active' : ''}}" bindtap="setExchangeSort" data-sort="price">价格</view>
+      </view>
+
+      <!-- 行情列表 -->
+      <view class="exchange-list">
+        <view class="exchange-header-row">
+          <view class="ex-name">物品名称</view>
+          <view class="ex-price">当前价</view>
+          <view class="ex-change">今日</view>
+          <view class="ex-change">7日</view>
+        </view>
+        <view class="exchange-item" wx:for="{{filteredExchangeData}}" wx:key="index">
+          <view class="ex-name">
+            <view class="ex-color-dot" style="background: {{item.c === '大红' ? '#ff4757' : item.c === '紫' ? '#9b59b6' : item.c === '蓝' ? '#3498db' : item.c === '绿' ? '#2ecc71' : '#888'}}"></view>
+            <view class="ex-item-info">
+              <text class="ex-item-name">{{item.n}}</text>
+              <text class="ex-item-type">{{item.st}}</text>
+            </view>
+          </view>
+          <view class="ex-price">¥{{item.p}}</view>
+          <view class="ex-change {{item.t > 0 ? 'up' : item.t < 0 ? 'down' : ''}}">
+            {{item.t > 0 ? '+' : ''}}{{item.t.toFixed(1)}}%
+          </view>
+          <view class="ex-change {{item['7'] > 0 ? 'up' : item['7'] < 0 ? 'down' : ''}}">
+            {{item['7'] > 0 ? '+' : ''}}{{item['7'].toFixed(1)}}%
+          </view>
+        </view>
+      </view>
+
+      <view class="exchange-footer" wx:if="{{exchangeUpdatedAt}}">
+        数据来源: gamefun66 · 更新时间: {{exchangeUpdatedAt}} · 共{{exchangeData.length}}种物品
+      </view>
+    </view>
+  </view>
+
+  <!-- 手动录入（折叠） -->
+  <view class="card">
+    <view class="card-header-row" bindtap="toggleManualInput">
+      <view class="card-title no-margin">手动录入价格</view>
+      <view class="collapse-arrow">{{showManualInput ? '▲' : '▼'}}</view>
+    </view>
+    <view wx:if="{{showManualInput}}" class="manual-input-section">
+      <view class="input-group">
+        <picker mode="selector" range="{{bulletTypes}}" range-key="name" bindchange="selectBullet">
+          <view class="picker-display">
+            <text>{{selectedBullet ? selectedBullet.icon + ' ' + selectedBullet.name : '选择子弹类型'}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+      <view class="input-group">
+        <input class="price-input" type="digit" placeholder="输入当前价格（¥）" bindinput="inputPrice" value="{{price}}" />
+      </view>
+      <view class="trend-select">
+        <view class="trend-btn {{selectedTrend === 'up' ? 'active up' : ''}}" bindtap="selectTrend" data-trend="up">↑ 涨价</view>
+        <view class="trend-btn {{selectedTrend === 'stable' ? 'active stable' : ''}}" bindtap="selectTrend" data-trend="stable">— 持平</view>
+        <view class="trend-btn {{selectedTrend === 'down' ? 'active down' : ''}}" bindtap="selectTrend" data-trend="down">↓ 降价</view>
+      </view>
+      <button class="btn-primary full-width" bindtap="submitPrice">✓ 记录价格</button>
+    </view>
+  </view>
+
+  <!-- 最近记录 -->
+  <view class="card">
+    <view class="card-title">最近记录</view>
+    <view wx:if="{{recentRecords.length === 0}}" class="empty-tip">暂无价格记录</view>
+    <view class="record-list">
+      <view class="record-item" wx:for="{{recentRecords}}" wx:key="index">
+        <view class="record-left">
+          <view class="record-name">{{item.name}}</view>
+          <view class="record-time">{{item.formattedTime}}</view>
+        </view>
+        <view class="record-price trend-{{item.trend}}">
+          ¥{{item.price}}
+          <text class="trend-icon">{{item.trend === 'up' ? '↑' : item.trend === 'down' ? '↓' : '·'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 定时采集 -->
+  <view class="card fetch-card">
+    <view class="card-title">定时采集设置</view>
+    <view class="fetch-times">
+      <view class="fetch-time-item" wx:for="{{fetchTimes}}" wx:key="time">
+        <switch checked="{{item.enabled}}" bindchange="toggleFetchTime" data-time="{{item.time}}" color="#00ff88" />
+        <text class="fetch-time-label {{item.enabled ? 'active' : ''}}">{{item.time}}</text>
+      </view>
+    </view>
+    <view class="fetch-info" wx:if="{{lastFetchInfo}}">
+      <text class="last-fetch">上次采集: {{lastFetchInfo.lastTimeStr}} · 共{{lastFetchInfo.count}}次</text>
+    </view>
+    <view class="fetch-actions">
+      <button class="btn-primary" bindtap="triggerFetch">🔄 立即采集</button>
+      <button class="btn-secondary" bindtap="viewFetchHistory">📋 采集记录</button>
+    </view>
+  </view>
+
+</view>
+
+<!-- 价格提醒弹窗 -->
+<view class="dialog-mask" wx:if="{{alertDialogVisible}}" bindtap="closeAlertDialog"></view>
+<view class="dialog-box" wx:if="{{alertDialogVisible}}">
+  <view class="dialog-title">设置价格提醒</view>
+  <view class="dialog-subtitle">{{editingAlertBullet}}</view>
+  <view class="dialog-form">
+    <view class="dialog-field">
+      <text class="field-label">🔴 高价预警（超过此价格提醒）</text>
+      <input
+        class="dialog-input"
+        type="digit"
+        placeholder="留空则不提醒"
+        bindinput="inputAlertHigh"
+        value="{{alertHighPrice}}"
+      />
+    </view>
+    <view class="dialog-field">
+      <text class="field-label">🟢 低价信号（低于此价格提醒）</text>
+      <input
+        class="dialog-input"
+        type="digit"
+        placeholder="留空则不提醒"
+        bindinput="inputAlertLow"
+        value="{{alertLowPrice}}"
+      />
+    </view>
+  </view>
+  <view class="dialog-actions">
+    <button class="dialog-btn cancel" bindtap="closeAlertDialog">取消</button>
+    <button class="dialog-btn confirm" bindtap="saveAlert">保存提醒</button>
+  </view>
+</view>

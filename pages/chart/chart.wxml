@@ -1,0 +1,88 @@
+<!-- 价格趋势图页面 -->
+<view class="container">
+  <!-- 子弹选择 -->
+  <view class="card">
+    <view class="card-title">选择子弹</view>
+    <picker mode="selector" range="{{bulletTypes}}" range-key="name" bindchange="selectBullet">
+      <view class="picker-display">
+        <text>{{selectedName || '请选择子弹类型'}}</text>
+        <text class="picker-arrow">▼</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 时间范围 -->
+  <view class="card">
+    <view class="time-range">
+      <view class="range-btn {{timeRange === '6' ? 'active' : ''}}" bindtap="setTimeRange" data-range="6">6小时</view>
+      <view class="range-btn {{timeRange === '24' ? 'active' : ''}}" bindtap="setTimeRange" data-range="24">24小时</view>
+      <view class="range-btn {{timeRange === '72' ? 'active' : ''}}" bindtap="setTimeRange" data-range="72">3天</view>
+      <view class="range-btn {{timeRange === '168' ? 'active' : ''}}" bindtap="setTimeRange" data-range="168">7天</view>
+    </view>
+  </view>
+
+  <!-- 统计卡片 -->
+  <view class="stats-card" wx:if="{{stats}}">
+    <view class="stat-item">
+      <view class="stat-label">当前价格</view>
+      <view class="stat-value current">¥{{stats.current}}</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-label">最高价</view>
+      <view class="stat-value high">¥{{stats.highest}}</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-label">最低价</view>
+      <view class="stat-value low">¥{{stats.lowest}}</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-label">均价</view>
+      <view class="stat-value avg">¥{{stats.average}}</view>
+    </view>
+  </view>
+
+  <!-- 趋势图 -->
+  <view class="card chart-card">
+    <view class="card-title">价格走势图</view>
+    <view class="chart-container">
+      <canvas canvas-id="priceChart" style="width: 100%; height: 300px;"></canvas>
+    </view>
+    <view class="chart-tips">
+      <text class="tip-item">📈 红色上涨</text>
+      <text class="tip-item">📉 绿色下跌</text>
+    </view>
+  </view>
+
+  <!-- 数据点列表 -->
+  <view class="card">
+    <view class="card-title">数据明细</view>
+    <view class="data-list">
+      <view class="data-row header">
+        <view class="col-time">时间</view>
+        <view class="col-price">价格</view>
+        <view class="col-change">涨跌</view>
+      </view>
+      <view class="data-row" wx:for="{{records}}" wx:key="time">
+        <view class="col-time">{{item.formattedTime}}</view>
+        <view class="col-price">¥{{item.price}}</view>
+        <view class="col-change {{item.trend}}">
+          {{item.trend === 'up' ? '↑' : item.trend === 'down' ? '↓' : '-'}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 定时记录提醒 -->
+  <view class="card">
+    <view class="card-title">定时提醒</view>
+    <view class="reminder-list">
+      <view class="reminder-item" wx:for="{{reminders}}" wx:key="time">
+        <text>{{item.time}} 提醒</text>
+        <switch checked="{{item.enabled}}" bindchange="toggleReminder" data-time="{{item.time}}" />
+      </view>
+    </view>
+    <view class="reminder-tip">
+      <text>💡 开启提醒后，在指定时间会自动弹出价格录入提示</text>
+    </view>
+  </view>
+</view>
